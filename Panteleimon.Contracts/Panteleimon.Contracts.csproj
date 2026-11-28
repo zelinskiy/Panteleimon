@@ -8,6 +8,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Panteleimon.Domain\Panteleimon.Domain.csproj" />
+	<ProjectReference Include="..\Panteleimon.Generators\Panteleimon.Generators.csproj"
+                    OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>

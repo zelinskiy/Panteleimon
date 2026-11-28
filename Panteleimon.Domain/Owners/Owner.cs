@@ -1,7 +1,7 @@
 ﻿using CSharpFunctionalExtensions;
 using Panteleimon.Domain.Errors;
 
-using Panteleimon.Domain.Owners;
+namespace Panteleimon.Domain.Owners;
 
 public sealed class Owner
 {
@@ -12,21 +12,18 @@ public sealed class Owner
 
     private Owner() { } // EF
 
-    public static Result<Owner, Error> Create(string? name)
+    /// <summary>Errors are relative to the input: a string. The caller decides where that string sits.</summary>
+    public static Result<Owner, Errors<string>> Create(string? name)
     {
-        var normalized = Normalize(name);
+        var normalized = name?.Trim() ?? string.Empty;
 
         if (normalized.Length == 0)
-            return Result.Failure<Owner, Error>(
-                Error.TextEmpty(nameof(Owner), nameof(Name)));
+            return Errors<string>.Of(Failures.TextEmpty()).Fail<Owner>();
 
         if (normalized.Length > NameMaxLength)
-            return Result.Failure<Owner, Error>(
-                Error.TextTooLong(nameof(Owner), nameof(Name), NameMaxLength));
+            return Errors<string>.Of(Failures.TextTooLong(NameMaxLength)).Fail<Owner>();
 
-        return Result.Success<Owner, Error>(
+        return Result.Success<Owner, Errors<string>>(
             new Owner { Id = OwnerId.From(Guid.CreateVersion7()), Name = normalized });
     }
-
-    private static string Normalize(string? name) => name?.Trim() ?? string.Empty;
 }

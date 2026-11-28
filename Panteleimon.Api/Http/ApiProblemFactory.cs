@@ -1,81 +1,44 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Text.Json;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-using Microsoft.AspNetCore.WebUtilities;
 using Panteleimon.Contracts.Errors;
 using Panteleimon.Domain.Errors;
-using System.Text.Json;
-using static System.Runtime.InteropServices.JavaScript.JSType;
-using Error = Panteleimon.Domain.Errors.Error;
 
 namespace Panteleimon.Api.Http;
 
 internal static class ApiProblemFactory
 {
-    public static ObjectResult ToResult(IReadOnlyList<Error> errors)
+    // Min() doubles as precedence: validation 400 < not found 404 < conflict 409. Deterministic.
+    public static int StatusOf(ErrorNode tree) => tree.AllFailures().Min(f => f.Kind switch
     {
-        var status = errors[0].Kind switch
-        {
-            ErrorKind.Validation => StatusCodes.Status400BadRequest,
-            ErrorKind.Conflict => StatusCodes.Status409Conflict,
-            ErrorKind.NotFound => StatusCodes.Status404NotFound,
-            _ => StatusCodes.Status500InternalServerError
-        };
+        ErrorKind.Validation => StatusCodes.Status400BadRequest,
+        ErrorKind.NotFound => StatusCodes.Status404NotFound,
+        ErrorKind.Conflict => StatusCodes.Status409Conflict,
+        _ => StatusCodes.Status500InternalServerError
+    });
 
-        var root = new Node();
-        foreach (var error in errors)
-        {
-            var node = root;
-            foreach (var segment in Segments(error.Field))
-                node = node.Child(segment);
+    public static ObjectResult ToResult(ErrorNode tree) =>
+        new(ErrorTree.From(tree)) { StatusCode = StatusOf(tree) };
 
-            node.Errors.Add(new ApiError(error.Model, error.Kind));
-        }
-
-        var tree = root.Build();
-        var body = new ApiProblem(
-            status, ReasonPhrases.GetReasonPhrase(status), tree.Errors, tree.Fields);
-
-        return new ObjectResult(body)
-        {
-            StatusCode = status,
-            ContentTypes = { "application/problem+json" }
-        };
-    }
-
+    // DataAnnotations: the one place strings enter. Paths come from the framework, not from our code.
     public static ObjectResult FromModelState(ModelStateDictionary modelState)
     {
-        var errors = modelState
-            .Where(entry => entry.Value is { Errors.Count: > 0 })
-            .SelectMany(entry => entry.Value!.Errors.Select(e =>
-                Error.Invalid(
-                    "Request",
-                    entry.Key.Length == 0 ? null : entry.Key,
-                    e.ErrorMessage)))
-            .ToList();
+        var tree = modelState
+            .Where(e => e.Value is { Errors.Count: > 0 })
+            .SelectMany(e => e.Value!.Errors.Select(err => (e.Key, err.ErrorMessage)))
+            .Aggregate(
+                ErrorNode.Root,
+                (node, x) => node.AddUntyped(Segments(x.Key), Invalid(x.ErrorMessage)));
 
-        return ToResult(errors);
+        return ToResult(tree);
     }
 
-    // "address.street" and "items[0].name" both become path segments.
-    private static IEnumerable<string> Segments(string? field) =>
-        (field ?? string.Empty)
-            .Split(new[] { '.', '[', ']' }, StringSplitOptions.RemoveEmptyEntries)
-            .Select(JsonNamingPolicy.CamelCase.ConvertName);
+    private static Failure Invalid(string message) =>
+        new(new ErrorKind.Validation(new ValidationKind.Invalid()), message);
 
-    private sealed class Node
-    {
-        private readonly Dictionary<string, Node> _fields = [];
-
-        public List<ApiError> Errors { get; } = [];
-
-        public Node Child(string name)
-        {
-            if (!_fields.TryGetValue(name, out var child))
-                _fields[name] = child = new Node();
-            return child;
-        }
-
-        public ErrorNode Build() =>
-            new(Errors, _fields.ToDictionary(f => f.Key, f => f.Value.Build()));
-    }
+    // "Address.Street", "Items[2].Name" and "$.Name" all become wire-name segments.
+    private static IEnumerable<string> Segments(string key) =>
+        key.Split(['.', '[', ']'], StringSplitOptions.RemoveEmptyEntries)
+           .Where(s => s != ErrorTree.SelfKey)
+           .Select(JsonNamingPolicy.CamelCase.ConvertName);
 }

@@ -1,0 +1,21 @@
+﻿namespace Panteleimon.Domain.Errors;
+
+public static class Failures
+{
+    public static Failure TextEmpty() => new(
+        new ErrorKind.Validation(new ValidationKind.Text(new TextError.Empty())),
+        "Must not be empty.");
+
+    public static Failure TextTooLong(int max) => new(
+        new ErrorKind.Validation(new ValidationKind.Text(new TextError.TooLong(max))),
+        $"Must not exceed {max} characters.");
+
+    public static Failure Invalid(string message) =>
+        new(new ErrorKind.Validation(new ValidationKind.Invalid()), message);
+
+    public static Failure AlreadyExists(string message) =>
+        new(new ErrorKind.Conflict(new ConflictKind.AlreadyExists()), message);
+
+    public static Failure NotFound(string message) =>
+        new(new ErrorKind.NotFound(), message);
+}
