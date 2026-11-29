@@ -15,13 +15,22 @@ public sealed class OwnersController(OwnerService ownerService) : ControllerBase
     [ProducesResponseType<CreateOwnerResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ErrorTree>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ErrorTree>(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Create(CreateOwnerRequest request, CancellationToken ct) =>
-        (await ownerService.CreateAsync(request, ct)).ToActionResult(id =>
-            CreatedAtAction(nameof(GetById), new { id = id.Value }, new CreateOwnerResponse(id)));
+    public async Task<IActionResult> Create(CreateOwnerRequest request, CancellationToken ct)
+    {
+        var result = await ownerService.CreateAsync(request, ct);
+        Func<OwnerId, IActionResult> callback = (id) => CreatedAtAction(
+            nameof(GetById), 
+            new { id = id.Value }, 
+            new CreateOwnerResponse(id)
+        );
+        return result.ToActionResult(callback);
+    }
 
     [HttpGet("{id:guid}")]
     [ProducesResponseType<OwnerResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ErrorTree>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetById(Guid id, CancellationToken ct) =>
-        (await ownerService.GetAsync(OwnerId.From(id), ct)).ToActionResult(owner => Ok(owner));
+    public async Task<IActionResult> GetById(Guid id, CancellationToken ct) {
+        var result = await ownerService.GetAsync(OwnerId.From(id), ct);
+        return result.ToActionResult(Ok);
+    }
 }

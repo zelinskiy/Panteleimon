@@ -26,7 +26,7 @@ public sealed class OwnerService(AppDbContext db)
 
         var saved = await SaveAsync(free.Value, name, ct);
 
-        return saved.Map(owner => owner.Id);   // synchronous Map on Result<T, E>
+        return saved.Map(owner => owner.Id);
 
         //return Owner.Create(request.Name)
         //    .Under(name)
@@ -65,7 +65,7 @@ public sealed class OwnerService(AppDbContext db)
         }
         catch (DbUpdateException)
         {
-            // Provider-neutral race handling: if the row now exists, the unique index rejected us.
+            // Provider-neutral race handling
             db.ChangeTracker.Clear();
 
             if (await db.Owners.AnyAsync(o => o.Name == owner.Name, ct))
