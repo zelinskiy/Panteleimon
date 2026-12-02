@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261127130825_InitialCreate";
+    public override string LastMigrationId => "20261202201200_AddOwnerUniqueIndex";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -27,7 +27,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-        modelBuilder.Entity("Owner", b =>
+        modelBuilder.Entity("Panteleimon.Domain.Owners.Owner", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uniqueidentifier");

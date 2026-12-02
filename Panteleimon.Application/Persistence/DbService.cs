@@ -22,9 +22,6 @@ public abstract class DbService(AppDbContext db)
         TEntity entity, CancellationToken ct)
         where TEntity : class
     {
-        var free = await EnsureFreeAsync<TEntity, TReq>(entity, ct);
-        if (free.IsFailure) return free;
-
         Db.Set<TEntity>().Add(entity);
 
         try

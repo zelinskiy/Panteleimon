@@ -14,8 +14,7 @@ public sealed class Owner
 
     public OwnerId Id { get; private set; }
 
-    [Unique]
-    [Required, StringLength(Owner.NameMaxLength, MinimumLength = 1)]
+    [Unique, Required, StringLength(Owner.NameMaxLength, MinimumLength = 1)]
     public string Name { get; private set; } = string.Empty;
 
     private Owner() { } // EF
