@@ -1,23 +1,30 @@
+using Panteleimon.Api.Http;
+using Panteleimon.Application.Owners;
+using Panteleimon.Application.Persistence.SqlServer;
+
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+builder.Services
+    .AddControllers()
+    .ConfigureApiBehaviorOptions(o =>
+        o.InvalidModelStateResponseFactory = ctx =>
+            ApiProblemFactory.FromModelState(ctx.ModelState));
 
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddSqlServerPersistence(
+    builder.Configuration.GetConnectionString("DefaultConnection")!);
+
+builder.Services.AddScoped<OwnerService>();
 
 var app = builder.Build();
-
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
-
-app.UseHttpsRedirection();
-
-app.UseAuthorization();
 
 app.MapControllers();
 
 app.Run();
+
+// for WebApplicationFactory<Program> in tests:
+
+namespace Panteleimon.Api
+{
+    public partial class Program { }
+}
