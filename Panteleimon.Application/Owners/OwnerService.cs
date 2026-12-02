@@ -1,7 +1,7 @@
 ﻿using CSharpFunctionalExtensions;
 using Microsoft.EntityFrameworkCore;
 using Panteleimon.Application.Persistence;
-using Panteleimon.Contracts.Owners;   // brings the generated Name() extension into scope
+using Panteleimon.Contracts.Owners;
 using Panteleimon.Domain.Errors;
 using Panteleimon.Domain.Owners;
 using System.Xml.Linq;

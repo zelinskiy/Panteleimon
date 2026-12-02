@@ -2,6 +2,7 @@ using Panteleimon.Api.Http;
 using Panteleimon.Application.Owners;
 using Panteleimon.Application.Persistence.SqlServer;
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services
@@ -22,4 +23,8 @@ app.MapControllers();
 app.Run();
 
 // for WebApplicationFactory<Program> in tests:
-public partial class Program; 
+
+namespace Panteleimon.Api
+{
+    public partial class Program { }
+}
