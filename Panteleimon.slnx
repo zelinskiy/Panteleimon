@@ -6,5 +6,11 @@
   <Project Path="Panteleimon.Generators/Panteleimon.Generators.csproj" />
   <Project Path="Panteleimon.Infrastructure/Panteleimon.Infrastructure.csproj" />
   <Project Path="Panteleimon.VehicleControl/Panteleimon.VehicleControl.csproj" />
-  <Project Path="Panteleimon.Web/Panteleimon.Web.csproj" />
+  <Project Path="Panteleimon.Web/Panteleimon.Web.csproj" />  
+  <Project Path="Panteleimon.Domain.UnitTests/Panteleimon.Domain.UnitTests.csproj" />
+  <Project Path="Panteleimon.Application.UnitTests/Panteleimon.Application.UnitTests.csproj" />
+  <Project Path="Panteleimon.Api.IntegrationTests/Panteleimon.Api.IntegrationTests.csproj" />
+  <Project Path="Panteleimon.VehicleControl.IntegrationTests/Panteleimon.VehicleControl.IntegrationTests.csproj" />
+  <Project Path="Panteleimon.Infrastructure.IntegrationTests/Panteleimon.Infrastructure.IntegrationTests.csproj" />
+  <Project Path="Panteleimon.AcceptanceTests/Panteleimon.AcceptanceTests.csproj" />
 </Solution>
