@@ -1,13 +1,21 @@
-﻿using CSharpFunctionalExtensions;
+﻿using System.ComponentModel.DataAnnotations;
+
+using CSharpFunctionalExtensions;
+
 using Panteleimon.Domain.Errors;
+using Panteleimon.Domain.Attributes;
 
 namespace Panteleimon.Domain.Owners;
+
 
 public sealed class Owner
 {
     public const int NameMaxLength = 250;
 
     public OwnerId Id { get; private set; }
+
+    [Unique]
+    [Required, StringLength(Owner.NameMaxLength, MinimumLength = 1)]
     public string Name { get; private set; } = string.Empty;
 
     private Owner() { } // EF
