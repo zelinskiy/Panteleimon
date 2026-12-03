@@ -4,17 +4,15 @@ using Panteleimon.Application.Persistence;
 using Panteleimon.Contracts.Owners;
 using Panteleimon.Domain.Errors;
 using Panteleimon.Domain.Owners;
-using System.Xml.Linq;
 
 namespace Panteleimon.Application.Owners;
 
-using CreateResult = Result<Owner, Errors<CreateOwnerRequest>>;
 
 public sealed class OwnerService(AppDbContext db) : DbService(db)
 {
     public async Task<Result<OwnerId, Errors<CreateOwnerRequest>>> CreateAsync(
     CreateOwnerRequest request, CancellationToken ct = default) => 
-        await Owner.Create(request.Name)
+        await Owner.Create(request)
             .Under(ErrorPath.Of<CreateOwnerRequest>().Name())
             .Bind(owner => AddAsync<Owner, CreateOwnerRequest>(owner, ct))
             .Map(owner => owner.Id);

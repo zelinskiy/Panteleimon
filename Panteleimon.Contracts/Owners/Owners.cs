@@ -7,7 +7,7 @@ namespace Panteleimon.Contracts.Owners;
 // DataAnnotations give Blazor's EditForm validation for free; the server re-checks in Owner.Create.
 // [ErrorShape] makes the generator emit CreateOwnerRequestPaths (Name<TRoot>() etc.) in this namespace.
 [ErrorShape]
-public sealed record CreateOwnerRequest
+public sealed record CreateOwnerRequest: ICreateOwnerInput
 {
     [Required, StringLength(Owner.NameMaxLength)]
     public string? Name { get; init; }

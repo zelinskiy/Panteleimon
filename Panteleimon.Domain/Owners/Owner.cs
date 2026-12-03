@@ -8,21 +8,27 @@ using Panteleimon.Domain.Attributes;
 namespace Panteleimon.Domain.Owners;
 
 
-public sealed class Owner
+public interface ICreateOwnerInput
+{
+    public string? Name { get; }
+}
+
+public sealed class Owner: ICreateOwnerInput
 {
     public const int NameMaxLength = 250;
 
     public OwnerId Id { get; private set; }
 
-    [Unique, Required, StringLength(Owner.NameMaxLength, MinimumLength = 1)]
+    [Unique]
+    [Required, StringLength(NameMaxLength, MinimumLength = 1)]
     public string Name { get; private set; } = string.Empty;
 
     private Owner() { } // EF
 
     /// <summary>Errors are relative to the input: a string. The caller decides where that string sits.</summary>
-    public static Result<Owner, Errors<string>> Create(string? name)
+    public static Result<Owner, Errors<string>> Create(ICreateOwnerInput input)
     {
-        var normalized = name?.Trim() ?? string.Empty;
+        var normalized = input.Name?.Trim() ?? string.Empty;
 
         if (normalized.Length == 0)
             return Errors<string>.Of(Failures.TextEmpty()).Fail<Owner>();
@@ -34,3 +40,4 @@ public sealed class Owner
             new Owner { Id = OwnerId.From(Guid.CreateVersion7()), Name = normalized });
     }
 }
+
