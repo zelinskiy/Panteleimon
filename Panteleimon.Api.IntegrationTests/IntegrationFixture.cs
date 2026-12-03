@@ -4,33 +4,50 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Panteleimon.Api;
 using Panteleimon.Application.Persistence;
 using Testcontainers.MsSql;
-//using Xunit;
 
 namespace Panteleimon.IntegrationTests;
 
 public sealed class IntegrationFixture : IAsyncLifetime
 {
-    private readonly MsSqlContainer _container = 
-        new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-CU14-ubuntu-22.04")
-        .WithDatabase("test_db")
-        .Build();
+    private const string ExternalDbVariable = "PANTELEIMON_TEST_DB";
+    private const string ResetVariable = "PANTELEIMON_TEST_DB_RESET";
+
+    private MsSqlContainer? _container;
 
     private WebApplicationFactory<Program>? _factory;
-
-    public string ConnectionString => _container.GetConnectionString();
+    public string ConnectionString { get; private set; } = string.Empty;
 
     public async Task InitializeAsync()
     {
-        await _container.StartAsync();
+        var external = Environment.GetEnvironmentVariable(ExternalDbVariable);
 
-        // Program.cs reads the connection string eagerly, so an environment
-        // variable is the reliable override. Set before the host is built.
-        Environment.SetEnvironmentVariable(
-            "ConnectionStrings__DefaultConnection", ConnectionString);
+        if (string.IsNullOrWhiteSpace(external))
+        {
+            _container = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-CU14-ubuntu-22.04")
+                .WithDatabase("test_db")
+                .Build();
+            await _container.StartAsync();
+            ConnectionString = _container.GetConnectionString();
+        }
+        else
+        {
+            ConnectionString = external;
+        }
+
+        // Program.cs reads the connection string eagerly, so set this before the host is built.
+        Environment.SetEnvironmentVariable("ConnectionStrings__DefaultConnection", ConnectionString);
 
         await using var db = CreateDbContext();
-        // Switch to MigrateAsync() once migrations exist, so the real
-        // migrations are what the tests run against.
+
+        if (external is not null && Environment.GetEnvironmentVariable(ResetVariable) == "1")
+        {
+            var name = db.Database.GetDbConnection().Database;
+            if (!name.EndsWith("Test", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException($"Refusing to delete '{name}': name must end with Test.");
+
+            await db.Database.EnsureDeletedAsync();
+        }
+
         await db.Database.EnsureCreatedAsync();
 
         _factory = new WebApplicationFactory<Program>();
@@ -54,7 +71,8 @@ public sealed class IntegrationFixture : IAsyncLifetime
     public async Task DisposeAsync()
     {
         _factory?.Dispose();
-        await _container.DisposeAsync();
+        if (_container is not null)
+            await _container.DisposeAsync();
     }
 }
 

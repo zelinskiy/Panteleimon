@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <RunConfiguration>
+    <EnvironmentVariables>
+      <PANTELEIMON_TEST_DB>Server=localhost,1433;Database=PanteleimonTest;Integrated Security=true;TrustServerCertificate=true</PANTELEIMON_TEST_DB>
+    </EnvironmentVariables>
+  </RunConfiguration>
+</RunSettings>
