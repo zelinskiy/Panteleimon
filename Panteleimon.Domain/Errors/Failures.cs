@@ -1,4 +1,6 @@
-﻿namespace Panteleimon.Domain.Errors;
+﻿using System.Numerics;
+
+namespace Panteleimon.Domain.Errors;
 
 public static class Failures
 {
@@ -9,6 +11,12 @@ public static class Failures
     public static Failure TextTooLong(int max) => new(
         new ErrorKind.Validation(new ValidationKind.Text(new TextError.TooLong(max))),
         $"Must not exceed {max} characters.");
+
+    public static Failure OutOfRange<T>(T min, T max) where T: INumber<T> => new(
+        new ErrorKind.Validation(
+            new ValidationKind.Numerical<T>(
+                new NumericalError<T>.OutOfRange(min, max))), 
+        $"Value must fit [{min}, {max}] range.");
 
     public static Failure Invalid(string message) =>
         new(new ErrorKind.Validation(new ValidationKind.Invalid()), message);

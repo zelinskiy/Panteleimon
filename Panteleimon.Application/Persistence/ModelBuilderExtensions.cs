@@ -34,4 +34,19 @@ public static class ModelBuilderExtensions
 
         return modelBuilder;
     }
+
+    /// <summary>Ids are assigned by the domain factories, never by EF or the database.</summary>
+    public static ModelBuilder ApplyClientAssignedKeys(this ModelBuilder modelBuilder)
+    {
+        foreach (IMutableEntityType entityType in modelBuilder.Model.GetEntityTypes())
+        {
+            if (entityType.IsOwned())
+                continue;
+
+            foreach (IMutableProperty property in entityType.FindPrimaryKey()?.Properties ?? [])
+                property.ValueGenerated = ValueGenerated.Never;
+        }
+
+        return modelBuilder;
+    }
 }

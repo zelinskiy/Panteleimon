@@ -86,8 +86,17 @@ public readonly struct Errors<T>
     public Errors<T> Add<TNode>(ErrorPath<T, TNode> at, Failure failure) =>
         new(Tree.Add(at.Segments, failure));
 
+    // TODO: find out if this could be hacked at all
+    // NB: TNode is generally deducible from teh context
+    //public static Errors<T> operator +(Errors<T> errors, (ErrorPath<T, object> At, Failure Failure) item) =>
+    //    errors.Add(item.At, item.Failure);
+
     /// <summary>Accumulate: same shape, union of both trees.</summary>
     public Errors<T> Merge(Errors<T> other) => new(Tree.Merge(other.Tree));
+
+    // TODO: find out if this could be hacked at all
+    //public static Errors<T> operator |(Errors<T> errors, (ErrorPath<T, object> At, Failure Failure) item) =>
+    //    errors.Add(item.At, item.Failure);
 
     /// <summary>Lift: errors relative to T become errors relative to TParent, nested under `at`.</summary>
     public Errors<TParent> Under<TParent>(ErrorPath<TParent, T> at) => new(Tree.Prefix(at.Segments));

@@ -9,7 +9,7 @@ namespace Panteleimon.Api.Controllers;
 
 [ApiController]
 [Route("api/owners")]
-public sealed class OwnersController(OwnerService ownerService) : ControllerBase
+public sealed class OwnersController(OwnerService owners) : ControllerBase
 {
     [HttpPost]
     [ProducesResponseType<CreateOwnerResponse>(StatusCodes.Status201Created)]
@@ -17,7 +17,7 @@ public sealed class OwnersController(OwnerService ownerService) : ControllerBase
     [ProducesResponseType<ErrorTree>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Create(CreateOwnerRequest request, CancellationToken ct)
     {
-        var result = await ownerService.CreateAsync(request, ct);
+        var result = await owners.CreateAsync(request, ct);
         Func<OwnerId, IActionResult> callback = (id) => CreatedAtAction(
             nameof(GetById), 
             new { id = id.Value }, 
@@ -30,7 +30,7 @@ public sealed class OwnersController(OwnerService ownerService) : ControllerBase
     [ProducesResponseType<OwnerResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ErrorTree>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(Guid id, CancellationToken ct) {
-        var result = await ownerService.GetAsync(OwnerId.From(id), ct);
+        var result = await owners.GetAsync(OwnerId.From(id), ct);
         return result.ToActionResult(Ok);
     }
 }

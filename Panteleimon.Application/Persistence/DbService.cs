@@ -7,6 +7,7 @@ using System.Collections.Concurrent;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Panteleimon.Application.Persistence;
 
@@ -46,14 +47,19 @@ public abstract class DbService(AppDbContext db)
         TEntity entity, CancellationToken ct)
         where TEntity : class
     {
-        var props = UniqueProps.GetOrAdd(typeof(TEntity), t =>
-            [.. t.GetProperties().Where(p => p.IsDefined(typeof(UniqueAttribute)))]);
+        PropertyInfo[] props =
+        [
+            .. UniqueProps
+                .GetOrAdd(typeof(TEntity), t =>
+                    [.. t.GetProperties().Where(p => p.IsDefined(typeof(UniqueAttribute)))])
+                .Where(p => p.GetValue(entity) is not null)
+        ];
 
         if (props.Length == 0)
             return Result.Success<TEntity, Errors<TReq>>(entity);
 
         var violated = await props
-            .Select((p, i) => Db.Set<TEntity>().Where(SameValue<TEntity>(p, entity)).Select(_ => i))
+            .Select((p, i) => Db.Set<TEntity>().Where(SameValue(p, entity)).Select(_ => i))
             .Aggregate((a, b) => a.Concat(b))
             .ToListAsync(ct);
 
@@ -77,9 +83,15 @@ public abstract class DbService(AppDbContext db)
     }
 
     // Entity property name == request property name, by convention (see caveat 1).
-    private static ErrorPath<TReq, object> PathOf<TReq>(PropertyInfo entityProp) =>
-        typeof(TReq).GetProperty(entityProp.Name) is null
-            ? throw new InvalidOperationException(
-                $"[Unique] {entityProp.DeclaringType!.Name}.{entityProp.Name} has no matching property on {typeof(TReq).Name}.")
-            : ErrorPath.Of<TReq>().Member<object>(JsonNamingPolicy.CamelCase.ConvertName(entityProp.Name));
+    private static ErrorPath<TReq, object> PathOf<TReq>(PropertyInfo entityProp)
+    {
+        var requestProp = typeof(TReq).GetProperty(entityProp.Name)
+            ?? throw new InvalidOperationException(
+                $"[Unique] {entityProp.DeclaringType!.Name}.{entityProp.Name} has no matching property on {typeof(TReq).Name}.");
+
+        var wireName = requestProp.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name
+            ?? JsonNamingPolicy.CamelCase.ConvertName(requestProp.Name);
+
+        return ErrorPath.Of<TReq>().Member<object>(wireName);
+    }
 }

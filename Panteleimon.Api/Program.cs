@@ -1,6 +1,7 @@
 using Panteleimon.Api.Http;
 using Panteleimon.Application.Owners;
 using Panteleimon.Application.Persistence.SqlServer;
+using Panteleimon.Application.Pharmacies;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +16,7 @@ builder.Services.AddSqlServerPersistence(
     builder.Configuration.GetConnectionString("DefaultConnection")!);
 
 builder.Services.AddScoped<OwnerService>();
+builder.Services.AddScoped<PharmacyService>();
 
 var app = builder.Build();
 
