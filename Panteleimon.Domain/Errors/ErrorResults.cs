@@ -10,6 +10,19 @@ public static class ErrorResults
             ? Result.Success<TRes, Errors<TParent>>(result.Value)
             : Result.Failure<TRes, Errors<TParent>>(result.Error.Under(at));
 
+    // A domain failure becomes an error on the given node.
+    public static Result<TRes, Errors<TReq>> Under<TRes, TReq, TNode>(
+        this Result<TRes, Failure> result, ErrorPath<TReq, TNode> at) =>
+        result.IsSuccess
+            ? Result.Success<TRes, Errors<TReq>>(result.Value)
+            : Result.Failure<TRes, Errors<TReq>>(Errors<TReq>.None.Add(at, result.Error));
+
+    public static UnitResult<Errors<TReq>> Under<TReq, TNode>(
+        this UnitResult<Failure> result, ErrorPath<TReq, TNode> at) =>
+        result.IsSuccess
+            ? UnitResult.Success<Errors<TReq>>()
+            : UnitResult.Failure(Errors<TReq>.None.Add(at, result.Error));
+
     public static async Task<Result<TRes, Errors<TParent>>> Under<TRes, TReq, TParent>(
         this Task<Result<TRes, Errors<TReq>>> task, ErrorPath<TParent, TReq> at) =>
         (await task).Under(at);

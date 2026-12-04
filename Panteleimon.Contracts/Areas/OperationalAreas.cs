@@ -21,6 +21,7 @@ public sealed record RedrawOperationalAreaRequest
     public IReadOnlyList<GeoPointDto>? Boundary { get; init; }
 }
 
+[ErrorShape]
 public sealed record GeoPointDto
 {
     [Required, Range(-90d, 90d)]

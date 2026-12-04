@@ -18,6 +18,7 @@ public sealed class OperationalAreaService(AppDbContext db) : DbService(db)
         var path = ErrorPath.Of<CreateOperationalAreaRequest>();
 
         return await Check(request.Boundary, path.Boundary())
+            .Bind(positions => OperationalArea.Create(positions).Under(path.Boundary()))
             .Bind(area => AddAsync<OperationalArea, CreateOperationalAreaRequest>(area, ct))
             .Map(a => a.Id);
     }
@@ -55,19 +56,16 @@ public sealed class OperationalAreaService(AppDbContext db) : DbService(db)
         if (area is null)
             return Errors<RedrawOperationalAreaRequest>.Of(OperationalAreaErrors.NotFound);
 
-        return await Check(request.Boundary, path.Boundary())
-            .Bind(ring => area.Redraw(ring)
-                .Map(() => ring)
-                .Under(path.Boundary()))
-            .Bind(async _ =>
-            {
-                await Db.SaveChangesAsync(ct);
-                return Result.Success<bool, Errors<RedrawOperationalAreaRequest>>(true);
-            })
-            .ToUnit();
+        var result = Check(request.Boundary, path.Boundary())
+            .Bind(positions => area.Redraw(positions).Under(path.Boundary()));
+
+        if (result.IsSuccess)
+            await Db.SaveChangesAsync(ct);
+
+        return result;
     }
 
-    // Coordinate + shape validation; domain failures are attached to the boundary node.
+    // Coordinate validation only; the domain validates the shape.
     private static Result<IReadOnlyList<GeoPosition>, Errors<TReq>> Check<TReq>(
         IReadOnlyList<GeoPointDto>? points, ErrorPath<TReq, IReadOnlyList<GeoPointDto>> at)
     {
@@ -92,11 +90,7 @@ public sealed class OperationalAreaService(AppDbContext db) : DbService(db)
         if (!errors.IsEmpty)
             return errors.Fail<IReadOnlyList<GeoPosition>>();
 
-        return OperationalArea.Create(ToRing(points))
-            .Map<IReadOnlyList<GeoPosition>>(a => a.Boundary)
-            .Under(at);
+        return Result.Success<IReadOnlyList<GeoPosition>, Errors<TReq>>(
+            [.. points.Select(p => GeoPosition.From(p.Latitude!.Value, p.Longitude!.Value))]);
     }
-
-    private static IReadOnlyList<GeoPosition> ToRing(IReadOnlyList<GeoPointDto> points) =>
-        [.. points.Select(p => GeoPosition.From(p.Latitude!.Value, p.Longitude!.Value))];
 }
