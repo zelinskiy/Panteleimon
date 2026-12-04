@@ -11,7 +11,6 @@ internal sealed class DockConfiguration : IEntityTypeConfiguration<Dock>
     {
         builder.ToTable("docks");
 
-        // No navigation properties, so the FK has to be declared here. Optional link.
         builder.HasOne<Pharmacy>()
             .WithMany()
             .HasForeignKey(d => d.PharmacyId)

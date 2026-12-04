@@ -35,9 +35,8 @@ public sealed record DockResponse
     public double? Latitude { get; init; }
     public double? Longitude { get; init; }
 
-    public static DockResponse From(Dock dock)
-    {
-        return new DockResponse()
+    public static DockResponse From(Dock dock) => 
+        new DockResponse()
         {
             Id = dock.Id,
             Name = dock.Name,
@@ -46,5 +45,4 @@ public sealed record DockResponse
             Latitude = dock.Position.Latitude,
             Longitude = dock.Position.Longitude,
         };
-    }
 }

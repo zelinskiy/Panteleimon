@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203213104_Pharmacies";
+    public override string LastMigrationId => "20261204192725_Docks";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -27,6 +27,42 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+        modelBuilder.Entity("Panteleimon.Domain.Docks.Dock", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("Capacity")
+                    .HasColumnType("int");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(250)
+                    .HasColumnType("nvarchar(250)");
+
+                b.Property<Guid?>("PharmacyId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Position", "Panteleimon.Domain.Docks.Dock.Position#GeoPosition", b1 =>
+                    {
+                        b1.IsRequired();
+
+                        b1.Property<double>("Latitude")
+                            .HasColumnType("float")
+                            .HasColumnName("Latitude");
+
+                        b1.Property<double>("Longitude")
+                            .HasColumnType("float")
+                            .HasColumnName("Longitude");
+                    });
+
+                b.HasKey("Id");
+
+                b.HasIndex("PharmacyId");
+
+                b.ToTable("docks");
+            });
 
         modelBuilder.Entity("Panteleimon.Domain.Owners.Owner", b =>
             {
@@ -77,6 +113,14 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("OwnerId");
 
                 b.ToTable("pharmacies");
+            });
+
+        modelBuilder.Entity("Panteleimon.Domain.Docks.Dock", b =>
+            {
+                b.HasOne("Panteleimon.Domain.Pharmacies.Pharmacy", null)
+                    .WithMany()
+                    .HasForeignKey("PharmacyId")
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
         modelBuilder.Entity("Panteleimon.Domain.Pharmacies.Pharmacy", b =>
