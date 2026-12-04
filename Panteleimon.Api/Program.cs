@@ -1,4 +1,5 @@
 using Panteleimon.Api.Http;
+using Panteleimon.Application.Docks;
 using Panteleimon.Application.Owners;
 using Panteleimon.Application.Persistence.SqlServer;
 using Panteleimon.Application.Pharmacies;
@@ -17,6 +18,7 @@ builder.Services.AddSqlServerPersistence(
 
 builder.Services.AddScoped<OwnerService>();
 builder.Services.AddScoped<PharmacyService>();
+builder.Services.AddScoped<DockService>();
 
 var app = builder.Build();
 
