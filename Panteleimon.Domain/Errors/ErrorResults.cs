@@ -14,6 +14,13 @@ public static class ErrorResults
         this Task<Result<TRes, Errors<TReq>>> task, ErrorPath<TParent, TReq> at) =>
         (await task).Under(at);
 
+    // Same lifting for the failure-only result.
+    public static UnitResult<Errors<TParent>> Under<TReq, TParent>(
+        this UnitResult<Errors<TReq>> result, ErrorPath<TParent, TReq> at) =>
+        result.IsSuccess
+            ? UnitResult.Success<Errors<TParent>>()
+            : UnitResult.Failure<Errors<TParent>>(result.Error.Under(at));
+
     // independent checks: both run, errors accumulate
     public static Result<(A, B), Errors<TReq>> Zip<TReq, A, B>(
         Result<A, Errors<TReq>> a, Result<B, Errors<TReq>> b) =>

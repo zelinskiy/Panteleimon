@@ -26,4 +26,12 @@ public static class Failures
 
     public static Failure NotFound(string message) =>
         new(new ErrorKind.NotFound(), message);
+
+    public static Failure TooFewPoints(int min) => new(
+        new ErrorKind.Validation(new ValidationKind.Invalid()),
+        $"At least {min} distinct points are required.");
+
+    public static Failure TooFewElements(int min) => new(
+        new ErrorKind.Validation(new ValidationKind.Invalid()),
+        $"Must contain at least {min} items.");
 }
