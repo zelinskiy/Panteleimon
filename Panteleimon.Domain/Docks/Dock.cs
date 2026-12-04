@@ -1,4 +1,5 @@
 using Panteleimon.Domain.Pharmacies;
+using Panteleimon.Domain.Errors;
 using System.ComponentModel.DataAnnotations;
 
 namespace Panteleimon.Domain.Docks;
@@ -31,6 +32,7 @@ public sealed class Dock : ICreateDockInput
     /// <summary>How many vehicles the dock can host at once.</summary>
     [Range(MinCapacity, MaxCapacity)]
     public int Capacity { get; private set; }
+    int? ICreateDockInput.Capacity => Capacity;
 
     /// <summary>Optional: the pharmacy this dock serves, if any.</summary>
     public PharmacyId? PharmacyId { get; private set; }
