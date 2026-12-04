@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Panteleimon.Domain.Areas;
 using Panteleimon.Domain.Attributes;
 using Panteleimon.Domain.Docks;
 using Panteleimon.Domain.Owners;
@@ -13,6 +14,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Owner> Owners => Set<Owner>();
     public DbSet<Pharmacy> Pharmacies => Set<Pharmacy>();
     public DbSet<Dock> Docks => Set<Dock>();
+    public DbSet<OperationalArea> OperationalAreas => Set<OperationalArea>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     => modelBuilder

@@ -9,4 +9,5 @@ namespace Panteleimon.Application.Persistence;
 [EfCoreConverter<OwnerId>]
 [EfCoreConverter<PharmacyId>]
 [EfCoreConverter<DockId>]
+[EfCoreConverter<Panteleimon.Domain.Areas.OperationalAreaId>]
 internal partial class VogenEfCoreConverters;
