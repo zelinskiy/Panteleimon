@@ -1,1 +1,1 @@
-dotnet ef database update --project Panteleimon.Application --startup-project Panteleimon.Api --connection "Server=localhost,1433;Database=PanteleimonTest;Integrated Security=true;TrustServerCertificate=true"
+dotnet ef database update --project Panteleimon.Application --startup-project Panteleimon.Api --connection "Host=localhost;Port=5432;Database=PanteleimonTest;Username=PanteleimonApiUser;Password=Password"

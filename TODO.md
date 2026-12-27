@@ -1,14 +1,14 @@
 # Panteleimon backend TODO
 
-Living list. TBD marks unchosen or unverified items. Last updated: 2026-12-26.
+Living list. TBD marks unchosen or unverified items. Last updated: 2026-12-27.
 
 Rule: think and agree first, code last.
 The SRS is parked for now.
 
 ## 0. PostgreSQL
 
-- [ ] Move from SQL Server to PostgreSQL (PostGIS): provider, one new initial migration, tests, connection string, `Utils/` scripts
-- [ ] Keep name uniqueness case-insensitive (PostgreSQL compares case-sensitively by default)
+- [x] Move from SQL Server to PostgreSQL (PostGIS): provider, one new initial migration, tests, connection string, `Utils/` scripts
+- [x] Keep name uniqueness case-insensitive (PostgreSQL compares case-sensitively by default)
 
 ## 1. End to end: order to notification
 

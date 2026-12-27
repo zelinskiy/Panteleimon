@@ -2,7 +2,7 @@
 <RunSettings>
   <RunConfiguration>
     <EnvironmentVariables>
-      <PANTELEIMON_TEST_DB>Server=localhost,1433;Database=PanteleimonTest;Integrated Security=true;TrustServerCertificate=true</PANTELEIMON_TEST_DB>
+      <PANTELEIMON_TEST_DB>Host=localhost;Port=5432;Database=PanteleimonTest;Username=PanteleimonApiUser;Password=Password</PANTELEIMON_TEST_DB>
     </EnvironmentVariables>
   </RunConfiguration>
 </RunSettings>

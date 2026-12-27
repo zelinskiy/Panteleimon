@@ -11,6 +11,8 @@ namespace Panteleimon.Application.Persistence;
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     : DbContext(options)
 {
+    public const string CaseInsensitiveCollation = "case_insensitive";
+
     public DbSet<Owner> Owners => Set<Owner>();
     public DbSet<Pharmacy> Pharmacies => Set<Pharmacy>();
     public DbSet<Dock> Docks => Set<Dock>();
@@ -18,6 +20,11 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     => modelBuilder
+        .HasCollation(
+            name: CaseInsensitiveCollation,
+            locale: "und-u-ks-level2",
+            provider: "icu",
+            deterministic: false)
         .ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly)
         .ApplyClientAssignedKeys()
         .ApplyAttributeIndexes<UniqueAttribute>(

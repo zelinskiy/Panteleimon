@@ -1,23 +1,13 @@
-USE [master];
-GO
+-- Run once as a superuser: psql -h localhost -U postgres -f Utils/PanteleimonCreateUser.sql
+-- Local development only.
+CREATE ROLE "PanteleimonApiUser" LOGIN PASSWORD 'Password';
 
-CREATE LOGIN [PanteleimonApiUser]
-    WITH PASSWORD = N'Password',
-         DEFAULT_DATABASE = [PanteleimonDev],
-         CHECK_EXPIRATION = OFF,
-         CHECK_POLICY = OFF;
-GO
+CREATE DATABASE "PanteleimonDev" OWNER "PanteleimonApiUser";
+CREATE DATABASE "PanteleimonTest" OWNER "PanteleimonApiUser";
 
-ALTER LOGIN [PanteleimonApiUser] ENABLE;
-GO
+-- postgis is not a trusted extension, so the application user cannot create it.
+\connect PanteleimonDev
+CREATE EXTENSION postgis;
 
-USE [PanteleimonDev];
-GO
-
-CREATE USER [PanteleimonApiUser] FOR LOGIN [PanteleimonApiUser];
-GO
-
-ALTER ROLE [db_datareader] ADD MEMBER [PanteleimonApiUser];
-ALTER ROLE [db_datawriter] ADD MEMBER [PanteleimonApiUser];
-ALTER ROLE [db_ddladmin] ADD MEMBER [PanteleimonApiUser];
-GO
+\connect PanteleimonTest
+CREATE EXTENSION postgis;

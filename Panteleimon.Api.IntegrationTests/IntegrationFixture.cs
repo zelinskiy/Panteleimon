@@ -3,29 +3,27 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Panteleimon.Api;
 using Panteleimon.Application.Persistence;
-using Testcontainers.MsSql;
+using Panteleimon.Application.Persistence.Postgres;
+using Testcontainers.PostgreSql;
 
 namespace Panteleimon.IntegrationTests;
 
 public sealed class IntegrationFixture : IAsyncLifetime
 {
-    private const string ExternalDbVariable = "PANTELEIMON_TEST_DB";
-    private const string ResetVariable = "PANTELEIMON_TEST_DB_RESET";
+    private const string TestDbVariable = "PANTELEIMON_TEST_DB";
 
-    private MsSqlContainer? _container;
+    private PostgreSqlContainer? _container;
 
     private WebApplicationFactory<Program>? _factory;
     public string ConnectionString { get; private set; } = string.Empty;
 
     public async Task InitializeAsync()
     {
-        var external = Environment.GetEnvironmentVariable(ExternalDbVariable);
+        var external = Environment.GetEnvironmentVariable(TestDbVariable);
 
         if (string.IsNullOrWhiteSpace(external))
         {
-            _container = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-CU14-ubuntu-22.04")
-                .WithDatabase("test_db")
-                .Build();
+            _container = new PostgreSqlBuilder("postgis/postgis:19-3.7").Build();
             await _container.StartAsync();
             ConnectionString = _container.GetConnectionString();
         }
@@ -38,17 +36,7 @@ public sealed class IntegrationFixture : IAsyncLifetime
         Environment.SetEnvironmentVariable("ConnectionStrings__DefaultConnection", ConnectionString);
 
         await using var db = CreateDbContext();
-
-        if (external is not null && Environment.GetEnvironmentVariable(ResetVariable) == "1")
-        {
-            var name = db.Database.GetDbConnection().Database;
-            if (!name.EndsWith("Test", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException($"Refusing to delete '{name}': name must end with Test.");
-
-            await db.Database.EnsureDeletedAsync();
-        }
-
-        await db.Database.EnsureCreatedAsync();
+        await db.Database.MigrateAsync();
 
         _factory = new WebApplicationFactory<Program>();
     }
@@ -57,12 +45,10 @@ public sealed class IntegrationFixture : IAsyncLifetime
 
     public AppDbContext CreateDbContext(params IInterceptor[] interceptors)
     {
-        var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseSqlServer(ConnectionString)
-            .AddInterceptors(interceptors)
-            .Options;
+        var builder = new DbContextOptionsBuilder<AppDbContext>().AddInterceptors(interceptors);
+        builder.UsePanteleimonPostgres(ConnectionString);
 
-        return new AppDbContext(options);
+        return new AppDbContext(builder.Options);
     }
 
     /// <summary>Names must be unique per test because the container is shared.</summary>

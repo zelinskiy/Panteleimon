@@ -8,7 +8,6 @@
 
   <ItemGroup>
     <PackageReference Include="CSharpFunctionalExtensions" Version="3.7.0" />
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
     <PackageReference Include="Vogen" Version="8.0.7" />
     <PackageReference Include="Vogen.Serialization" Version="1.0.1" />
   </ItemGroup>

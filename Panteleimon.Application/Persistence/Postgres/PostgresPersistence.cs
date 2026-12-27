@@ -1,16 +1,15 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Panteleimon.Application.Persistence;
 
-namespace Panteleimon.Persistence.Postgres;
+namespace Panteleimon.Application.Persistence.Postgres;
 
 public static class PostgresPersistence
 {
     public static IServiceCollection AddPostgresPersistence(
         this IServiceCollection services, string connectionString) =>
-        services.AddDbContext<AppDbContext>(options =>
-            options.UseNpgsql(
-                connectionString,
-                npgsql => npgsql.MigrationsAssembly(
-                    typeof(PostgresPersistence).Assembly.GetName().Name)));
+        services.AddDbContext<AppDbContext>(options => options.UsePanteleimonPostgres(connectionString));
+
+    public static DbContextOptionsBuilder UsePanteleimonPostgres(
+        this DbContextOptionsBuilder options, string connectionString) =>
+        options.UseNpgsql(connectionString, npgsql => npgsql.UseNetTopologySuite());
 }

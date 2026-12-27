@@ -1,7 +1,8 @@
 using Panteleimon.Api.Http;
+using Panteleimon.Application.Areas;
 using Panteleimon.Application.Docks;
 using Panteleimon.Application.Owners;
-using Panteleimon.Application.Persistence.SqlServer;
+using Panteleimon.Application.Persistence.Postgres;
 using Panteleimon.Application.Pharmacies;
 
 
@@ -13,10 +14,11 @@ builder.Services
         o.InvalidModelStateResponseFactory = ctx =>
             ApiProblemFactory.FromModelState(ctx.ModelState));
 
-builder.Services.AddSqlServerPersistence(
+builder.Services.AddPostgresPersistence(
     builder.Configuration.GetConnectionString("DefaultConnection")!);
 
 builder.Services.AddScoped<OwnerService>();
+builder.Services.AddScoped<OperationalAreaService>();
 builder.Services.AddScoped<PharmacyService>();
 builder.Services.AddScoped<DockService>();
 

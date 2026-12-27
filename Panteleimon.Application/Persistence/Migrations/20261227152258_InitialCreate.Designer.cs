@@ -3,9 +3,10 @@ using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using NetTopologySuite.Geometries;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using Panteleimon.Application.Persistence;
 
 #nullable disable
@@ -13,45 +14,61 @@ using Panteleimon.Application.Persistence;
 namespace Panteleimon.Application.Persistence.Migrations;
 
 [DbContext(typeof(AppDbContext))]
-[Migration("20261204192725_Docks")]
-partial class _20261204192725_Docks
+[Migration("20261227152258_InitialCreate")]
+partial class _20261227152258_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
+            .HasAnnotation("Npgsql:CollationDefinition:case_insensitive", "und-u-ks-level2,und-u-ks-level2,icu,False")
             .HasAnnotation("ProductVersion", "11.0.0")
-            .HasAnnotation("Relational:MaxIdentifierLength", 128);
+            .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-        SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+        NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "postgis");
+        NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("Panteleimon.Domain.Areas.OperationalArea", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Polygon>("Boundary")
+                    .IsRequired()
+                    .HasColumnType("geography (polygon, 4326)");
+
+                b.HasKey("Id");
+
+                b.ToTable("operational_areas");
+            });
 
         modelBuilder.Entity("Panteleimon.Domain.Docks.Dock", b =>
             {
                 b.Property<Guid>("Id")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("uuid");
 
                 b.Property<int>("Capacity")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(250)
-                    .HasColumnType("nvarchar(250)");
+                    .HasColumnType("character varying(250)");
 
                 b.Property<Guid?>("PharmacyId")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("uuid");
 
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Position", "Panteleimon.Domain.Docks.Dock.Position#GeoPosition", b1 =>
                     {
                         b1.IsRequired();
 
                         b1.Property<double>("Latitude")
-                            .HasColumnType("float")
+                            .HasColumnType("double precision")
                             .HasColumnName("Latitude");
 
                         b1.Property<double>("Longitude")
-                            .HasColumnType("float")
+                            .HasColumnType("double precision")
                             .HasColumnName("Longitude");
                     });
 
@@ -65,12 +82,13 @@ partial class _20261204192725_Docks
         modelBuilder.Entity("Panteleimon.Domain.Owners.Owner", b =>
             {
                 b.Property<Guid>("Id")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("uuid");
 
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(250)
-                    .HasColumnType("nvarchar(250)");
+                    .HasColumnType("character varying(250)")
+                    .UseCollation("case_insensitive");
 
                 b.HasKey("Id");
 
@@ -83,26 +101,26 @@ partial class _20261204192725_Docks
         modelBuilder.Entity("Panteleimon.Domain.Pharmacies.Pharmacy", b =>
             {
                 b.Property<Guid>("Id")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("uuid");
 
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(250)
-                    .HasColumnType("nvarchar(250)");
+                    .HasColumnType("character varying(250)");
 
                 b.Property<Guid>("OwnerId")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("uuid");
 
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Position", "Panteleimon.Domain.Pharmacies.Pharmacy.Position#GeoPosition", b1 =>
                     {
                         b1.IsRequired();
 
                         b1.Property<double>("Latitude")
-                            .HasColumnType("float")
+                            .HasColumnType("double precision")
                             .HasColumnName("Latitude");
 
                         b1.Property<double>("Longitude")
-                            .HasColumnType("float")
+                            .HasColumnType("double precision")
                             .HasColumnName("Longitude");
                     });
 
